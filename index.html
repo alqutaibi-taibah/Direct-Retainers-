@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#1A5276"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Direct Retainers"/>
+<meta name="description" content="Direct Retainers — SDS 310 Interactive Study App"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<title>Direct Retainers — SDS 310</title>
+<style>
+:root{
+  --blue:#1A5276; --blue2:#2471A3; --blue-light:#D6EAF8; --blue-dark:#0E3460;
+  --green:#1E8449; --green-light:#D5F5E3;
+  --red:#C0392B; --red-light:#FADBD8;
+  --amber:#D4AC0D; --amber-light:#FEF9E7;
+  --purple:#7D3C98; --purple-light:#F4ECF7;
+  --bg:#F2F4F7; --bg2:#FFFFFF; --bg3:#E8ECF2;
+  --text:#1C2340; --text2:#566078; --text3:#9BA5BE;
+  --border:rgba(28,35,64,0.11); --border2:rgba(28,35,64,0.20);
+  --r:14px; --rs:9px;
+  --sh:0 2px 12px rgba(26,82,118,0.09);
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#0D1117; --bg2:#161B27; --bg3:#1E2535;
+    --text:#E2E8F4; --text2:#8A96B4; --text3:#4A556E;
+    --border:rgba(180,200,255,0.10); --border2:rgba(180,200,255,0.20);
+    --blue-light:#0C1F38; --green-light:#0A2018; --red-light:#220A0A;
+    --amber-light:#1A1500; --purple-light:#1A0D24;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;min-height:100vh;}
+body{max-width:480px;margin:0 auto;}
+
+/* TOPBAR */
+.topbar{background:linear-gradient(135deg,var(--blue),var(--blue-dark));padding:13px 16px 11px;position:sticky;top:0;z-index:100;}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;}
+.app-title{color:#fff;font-size:15px;font-weight:700;letter-spacing:-.2px;}
+.app-sub{color:rgba(255,255,255,0.72);font-size:11px;margin-top:2px;}
+.offline-pill{background:rgba(255,255,255,0.15);color:#fff;font-size:10px;padding:3px 9px;border-radius:10px;}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--bg2);border-top:1px solid var(--border);display:flex;z-index:100;}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 4px 10px;cursor:pointer;border:none;background:none;color:var(--text3);transition:color .15s;}
+.ni.on{color:var(--blue2);}
+.ni svg{width:22px;height:22px;stroke-width:1.8;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;}
+.ni span{font-size:10px;margin-top:3px;font-weight:500;}
+.ni.on span{font-weight:700;}
+
+/* LAYOUT */
+.content{padding:16px 16px 84px;}
+.sec{display:none;}.sec.on{display:block;}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--sh);}
+.slabel{font-size:10px;font-weight:800;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin:16px 0 9px;}
+
+/* HOME */
+.hero{background:linear-gradient(135deg,var(--blue),var(--blue-dark));border-radius:var(--r);padding:20px;margin-bottom:16px;color:#fff;}
+.hero h2{font-size:19px;font-weight:700;margin-bottom:5px;}
+.hero p{font-size:13px;opacity:.8;line-height:1.55;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;}
+.sc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rs);padding:12px 6px;text-align:center;box-shadow:var(--sh);}
+.sc-n{font-size:20px;font-weight:700;color:var(--blue2);}
+.sc-l{font-size:10px;color:var(--text2);margin-top:2px;line-height:1.3;}
+.qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.qa{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;text-align:center;cursor:pointer;box-shadow:var(--sh);}
+.qa:active{transform:scale(.97);}
+.qa-i{font-size:26px;margin-bottom:7px;}
+.qa-l{font-size:13px;font-weight:600;color:var(--text);}
+.qa-s{font-size:11px;color:var(--text2);margin-top:3px;}
+.topic-strip{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:12px;}
+.topic-strip h3{font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px;}
+.topic-tags{display:flex;flex-wrap:wrap;gap:6px;}
+.ttag{font-size:11px;padding:4px 10px;border-radius:16px;font-weight:600;}
+.ttag.t1{background:var(--blue-light);color:var(--blue);}
+.ttag.t2{background:var(--green-light);color:var(--green);}
+.ttag.t3{background:var(--purple-light);color:var(--purple);}
+.ttag.t4{background:var(--amber-light);color:var(--amber);}
+
+/* TUTOR */
+.tscroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px;scrollbar-width:none;}
+.tscroll::-webkit-scrollbar{display:none;}
+.tpill{display:flex;flex-direction:column;align-items:center;min-width:82px;max-width:82px;padding:10px 6px;border-radius:var(--rs);border:1.5px solid var(--border);background:var(--bg2);cursor:pointer;flex-shrink:0;transition:all .15s;}
+.tpill:active{transform:scale(.96);}
+.tpill.sel{border-color:var(--blue2);background:var(--blue-light);}
+.tpill-i{font-size:20px;margin-bottom:5px;}
+.tpill-l{font-size:10px;font-weight:600;color:var(--text);text-align:center;line-height:1.3;}
+.tpill.sel .tpill-l{color:var(--blue-dark);}
+.chat-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:12px;}
+.chat-hd{background:linear-gradient(135deg,var(--blue),var(--blue2));padding:10px 14px;display:flex;align-items:center;gap:8px;}
+.chat-hd .dot{width:8px;height:8px;border-radius:50%;background:#27AE60;}
+.chat-hd span{color:#fff;font-size:13px;font-weight:600;}
+.chat-body{padding:14px;min-height:160px;max-height:340px;overflow-y:auto;}
+.chat-body p{font-size:14px;color:var(--text);line-height:1.7;margin-bottom:6px;}
+.chat-body p:last-child{margin-bottom:0;}
+.chat-body .blt{padding:5px 0 5px 12px;border-left:3px solid var(--blue2);margin:4px 0;font-size:13px;color:var(--text);line-height:1.6;}
+.chat-body .sh{font-size:10px;font-weight:800;color:var(--text3);letter-spacing:.7px;text-transform:uppercase;margin:12px 0 4px;}
+.ph{font-size:14px;color:var(--text3);font-style:italic;}
+.typing{display:flex;gap:5px;padding:6px 0;align-items:center;}
+.typing b{width:8px;height:8px;background:var(--blue2);border-radius:50%;display:inline-block;animation:bop 1s infinite;}
+.typing b:nth-child(2){animation-delay:.18s;}
+.typing b:nth-child(3){animation-delay:.36s;}
+@keyframes bop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-top:1px solid var(--border);}
+.chip{font-size:11px;padding:5px 12px;border-radius:20px;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);cursor:pointer;}
+.chip:active{background:var(--blue-light);color:var(--blue-dark);}
+.inp-row{display:flex;gap:8px;}
+.txt-inp{flex:1;padding:12px 14px;border-radius:var(--rs);border:1.5px solid var(--border);background:var(--bg2);color:var(--text);font-size:14px;font-family:inherit;}
+.txt-inp:focus{outline:none;border-color:var(--blue2);}
+.send-btn{padding:12px 16px;border-radius:var(--rs);border:none;background:var(--blue2);color:#fff;font-size:16px;cursor:pointer;}
+.send-btn:active{transform:scale(.95);}
+
+/* FLASHCARDS */
+.fc-flt{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
+.fc-flt button{padding:7px 12px;border-radius:20px;border:1.5px solid var(--border);background:var(--bg2);color:var(--text2);font-size:11px;font-weight:600;cursor:pointer;}
+.fc-flt button.on{background:var(--blue2);color:#fff;border-color:var(--blue2);}
+.fc-scene{height:230px;margin-bottom:14px;cursor:pointer;perspective:1200px;}
+.fc-card{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,.2,.2,1);}
+.fc-card.flipped{transform:rotateY(180deg);}
+.fc-front,.fc-back{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:var(--r);border:1.5px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:22px 20px;text-align:center;background:var(--bg2);box-shadow:var(--sh);
+}
+.fc-back{transform:rotateY(180deg);background:var(--blue-light);border-color:var(--blue2);}
+.fc-cat-badge{font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:10px;margin-bottom:10px;}
+.fc-q{font-size:15px;font-weight:600;color:var(--text);line-height:1.5;}
+.fc-a{font-size:13px;color:var(--blue-dark);line-height:1.65;text-align:left;}
+.fc-hint{font-size:11px;color:var(--text3);margin-top:14px;}
+.fc-ctrl{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.fc-btn{padding:10px 22px;border-radius:var(--rs);border:1.5px solid var(--border);background:var(--bg2);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;}
+.fc-btn:active{transform:scale(.97);}
+.fc-cnt{font-size:13px;color:var(--text2);font-weight:700;}
+.fc-dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;justify-content:center;}
+.fc-dot{width:7px;height:7px;border-radius:50%;background:var(--bg3);}
+.fc-dot.seen{background:var(--blue2);}
+
+/* QUIZ */
+.q-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.q-dots{display:flex;gap:4px;flex:1;margin-right:10px;}
+.qd{height:5px;flex:1;border-radius:3px;background:var(--bg3);transition:background .2s;}
+.qd.ok{background:var(--green);}
+.qd.bad{background:var(--red);}
+.qd.cur{background:var(--blue2);}
+.q-slbl{font-size:12px;font-weight:700;color:var(--text2);}
+.q-txt{font-size:15px;font-weight:600;color:var(--text);line-height:1.55;margin-bottom:16px;}
+.opt{width:100%;text-align:left;padding:13px 15px;margin-bottom:9px;border-radius:var(--rs);border:1.5px solid var(--border);background:var(--bg2);color:var(--text);font-size:14px;cursor:pointer;font-family:inherit;transition:all .15s;}
+.opt:hover:not(:disabled){border-color:var(--blue2);background:var(--blue-light);}
+.opt.correct{background:var(--green-light);border-color:var(--green);color:var(--green);}
+.opt.wrong{background:var(--red-light);border-color:var(--red);color:var(--red);}
+.q-fb{padding:12px 14px;border-radius:var(--rs);font-size:13px;line-height:1.6;margin-bottom:14px;}
+.q-fb.ok{background:var(--green-light);color:var(--green);border:1px solid var(--green);}
+.q-fb.bad{background:var(--red-light);color:var(--red);border:1px solid var(--red);}
+.next-btn{width:100%;padding:14px;border-radius:var(--rs);border:none;background:var(--blue2);color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;}
+.next-btn:active{transform:scale(.99);}
+.score-box{text-align:center;padding:32px 20px;}
+.score-big{font-size:68px;font-weight:800;color:var(--blue2);line-height:1;}
+.score-den{font-size:18px;color:var(--text2);margin-bottom:8px;}
+.score-msg{font-size:14px;color:var(--text2);line-height:1.5;margin-bottom:24px;}
+.retry-btn{width:100%;padding:14px;border-radius:var(--rs);border:1.5px solid var(--blue2);background:var(--bg2);color:var(--blue2);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;}
+
+/* ── MATCHING EXERCISES ── */
+.mx-intro{background:linear-gradient(135deg,var(--purple),#5B2C6F);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;color:#fff;}
+.mx-intro h3{font-size:15px;font-weight:700;margin-bottom:3px;}
+.mx-intro p{font-size:12px;opacity:.82;line-height:1.4;}
+.mx-tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none;}
+.mx-tabs::-webkit-scrollbar{display:none;}
+.mx-tab{padding:7px 14px;border-radius:20px;border:1.5px solid var(--border);background:var(--bg2);color:var(--text2);font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+.mx-tab.on{background:var(--purple);color:#fff;border-color:var(--purple);}
+.mx-game{display:none;}.mx-game.on{display:block;}
+.mx-score-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.mx-score{font-size:12px;font-weight:700;color:var(--text2);}
+.mx-reset{font-size:11px;padding:5px 12px;border-radius:14px;border:1px solid var(--border2);background:var(--bg2);color:var(--text2);cursor:pointer;}
+/* Drag-drop columns */
+.mx-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.mx-col-hd{font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;}
+.mx-item{padding:10px 12px;border-radius:var(--rs);border:1.5px solid var(--border);background:var(--bg2);font-size:12px;font-weight:600;color:var(--text);cursor:pointer;margin-bottom:7px;transition:all .15s;user-select:none;line-height:1.4;}
+.mx-item:active{transform:scale(.97);}
+.mx-item.sel{border-color:var(--purple);background:var(--purple-light);color:var(--purple);}
+.mx-item.matched-ok{border-color:var(--green);background:var(--green-light);color:var(--green);cursor:default;}
+.mx-item.matched-bad{border-color:var(--red);background:var(--red-light);color:var(--red);}
+.mx-item.locked{cursor:default;opacity:.7;}
+.mx-result{padding:12px 14px;border-radius:var(--rs);font-size:13px;font-weight:600;margin-bottom:12px;text-align:center;}
+.mx-result.ok{background:var(--green-light);color:var(--green);}
+.mx-result.bad{background:var(--red-light);color:var(--red);}
+/* Sequence ordering */
+.seq-pool{min-height:44px;margin-bottom:10px;}
+.seq-item{padding:10px 12px;border-radius:var(--rs);border:1.5px solid var(--border);background:var(--bg2);font-size:12px;font-weight:600;color:var(--text);cursor:grab;margin-bottom:7px;display:flex;align-items:center;gap:10px;user-select:none;}
+.seq-item:active{cursor:grabbing;transform:scale(.98);}
+.seq-item.placed{border-color:var(--purple);background:var(--purple-light);color:var(--purple);}
+.seq-item.correct-pos{border-color:var(--green);background:var(--green-light);color:var(--green);cursor:default;}
+.seq-item.wrong-pos{border-color:var(--red);background:var(--red-light);color:var(--red);}
+.seq-num{width:22px;height:22px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--text2);flex-shrink:0;}
+.seq-check-btn{width:100%;padding:13px;border-radius:var(--rs);border:none;background:var(--purple);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:6px;}
+.mx-pct-badge{font-size:22px;font-weight:800;color:var(--purple);display:block;margin:8px 0 4px;}
+
+/* TOAST */
+#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:rgba(10,15,30,.92);color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;}
+#toast.show{opacity:1;}
+#ibanner{display:none;position:fixed;bottom:72px;left:50%;transform:translateX(-50%);background:var(--blue2);color:#fff;padding:12px 18px;border-radius:24px;font-size:13px;z-index:998;box-shadow:0 4px 20px rgba(26,82,118,.3);align-items:center;gap:10px;white-space:nowrap;}
+#ibanner .ib{background:#fff;color:var(--blue2);border:none;border-radius:14px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;}
+#ibanner .ix{background:none;border:none;color:rgba(255,255,255,.7);font-size:16px;cursor:pointer;padding:0 0 0 4px;}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div id="ibanner">📲 Add to home screen<button class="ib" id="installBtn">Install</button><button class="ix" onclick="document.getElementById('ibanner').style.display='none'">✕</button></div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <div class="app-title">Direct Retainers — SDS 310</div>
+      <div class="app-sub">Taibah University · BDS Year 3 · 1447</div>
+    </div>
+    <div class="offline-pill">✓ Offline</div>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- HOME -->
+<div id="sec-home" class="sec on">
+  <div class="hero">
+    <h2>Direct Retainers 🔗</h2>
+    <p>Master clasp assemblies, the 6 requirements, and all clasp types — interactive study tools built from your lecture.</p>
+  </div>
+  <div class="stats">
+    <div class="sc"><div class="sc-n">28</div><div class="sc-l">Flashcards</div></div>
+    <div class="sc"><div class="sc-n">15</div><div class="sc-l">Quiz Qs</div></div>
+    <div class="sc"><div class="sc-n">5</div><div class="sc-l">Matching Sets</div></div>
+    <div class="sc"><div class="sc-n">✓</div><div class="sc-l">Offline</div></div>
+  </div>
+  <div class="slabel">Study tools</div>
+  <div class="qa-grid">
+    <div class="qa" onclick="goTo('tutor')"><div class="qa-i">🤖</div><div class="qa-l">AI Tutor</div><div class="qa-s">6 subtopics</div></div>
+    <div class="qa" onclick="goTo('flashcards')"><div class="qa-i">🃏</div><div class="qa-l">Flashcards</div><div class="qa-s">28 cards</div></div>
+    <div class="qa" onclick="goTo('quiz')"><div class="qa-i">📝</div><div class="qa-l">Quiz</div><div class="qa-s">15 questions</div></div>
+    <div class="qa" onclick="goTo('matching')"><div class="qa-i">🔀</div><div class="qa-l">Matching</div><div class="qa-s">5 exercises</div></div>
+  </div>
+  <div class="slabel">Topics covered</div>
+  <div class="topic-strip">
+    <div class="topic-tags">
+      <span class="ttag t1">Classification</span>
+      <span class="ttag t1">Clasp Components</span>
+      <span class="ttag t2">6 Requirements</span>
+      <span class="ttag t2">Factors affecting Retention</span>
+      <span class="ttag t3">Circumferential Clasps</span>
+      <span class="ttag t3">Bar Clasps</span>
+      <span class="ttag t4">RPI / RPA</span>
+      <span class="ttag t4">Combination Clasp</span>
+      <span class="ttag t1">Clasp Selection Criteria</span>
+    </div>
+  </div>
+</div>
+
+<!-- TUTOR -->
+<div id="sec-tutor" class="sec">
+  <div class="slabel">Choose a subtopic</div>
+  <div class="tscroll">
+    <div class="tpill" onclick="pickTopic(this,'classification')"><div class="tpill-i">📋</div><div class="tpill-l">Classification</div></div>
+    <div class="tpill" onclick="pickTopic(this,'components')"><div class="tpill-i">🔧</div><div class="tpill-l">Components</div></div>
+    <div class="tpill" onclick="pickTopic(this,'requirements')"><div class="tpill-i">✅</div><div class="tpill-l">6 Requirements</div></div>
+    <div class="tpill" onclick="pickTopic(this,'circumferential')"><div class="tpill-i">⭕</div><div class="tpill-l">Circumferential Clasps</div></div>
+    <div class="tpill" onclick="pickTopic(this,'bar-clasps')"><div class="tpill-i">📊</div><div class="tpill-l">Bar Clasps</div></div>
+    <div class="tpill" onclick="pickTopic(this,'selection')"><div class="tpill-i">🎯</div><div class="tpill-l">Clasp Selection</div></div>
+  </div>
+  <div class="chat-box">
+    <div class="chat-hd"><div class="dot"></div><span id="chatTopicLabel">Tutor — select a subtopic or ask below</span></div>
+    <div class="chat-body" id="chatBody"><p class="ph">Select a subtopic above, or type your question below.</p></div>
+    <div class="chips">
+      <span class="chip" onclick="doChip('classify')">Classification</span>
+      <span class="chip" onclick="doChip('steps')">Key points</span>
+      <span class="chip" onclick="doChip('mistakes')">Common mistakes</span>
+      <span class="chip" onclick="doChip('compare')">Compare types</span>
+      <span class="chip" onclick="doChip('why')">Clinical importance</span>
+    </div>
+  </div>
+  <div class="inp-row">
+    <input class="txt-inp" id="chatInp" placeholder="Ask about direct retainers…" onkeydown="if(event.key==='Enter')sendChat()"/>
+    <button class="send-btn" id="sendBtn" onclick="sendChat()">↑</button>
+  </div>
+</div>
+
+<!-- FLASHCARDS -->
+<div id="sec-flashcards" class="sec">
+  <div class="fc-flt">
+    <button class="on" onclick="setFcCat('all',this)">All (28)</button>
+    <button onclick="setFcCat('class',this)">Classification</button>
+    <button onclick="setFcCat('req',this)">Requirements</button>
+    <button onclick="setFcCat('type',this)">Clasp Types</button>
+  </div>
+  <div class="fc-scene" id="fcScene" onclick="flipCard()">
+    <div class="fc-card" id="fcCard">
+      <div class="fc-front">
+        <div class="fc-cat-badge" id="fcBadge" style="background:var(--blue-light);color:var(--blue2)">Question</div>
+        <div class="fc-q" id="fcQ">Loading…</div>
+        <div class="fc-hint">Tap to reveal answer</div>
+      </div>
+      <div class="fc-back">
+        <div class="fc-cat-badge" style="background:var(--green-light);color:var(--green)">Answer</div>
+        <div class="fc-a" id="fcA">…</div>
+      </div>
+    </div>
+  </div>
+  <div class="fc-ctrl">
+    <button class="fc-btn" onclick="fcMove(-1)">← Prev</button>
+    <span class="fc-cnt" id="fcCnt">1 / 28</span>
+    <button class="fc-btn" onclick="fcMove(1)">Next →</button>
+  </div>
+  <div class="fc-dots" id="fcDots"></div>
+</div>
+
+<!-- QUIZ -->
+<div id="sec-quiz" class="sec">
+  <div id="qPlay">
+    <div class="q-topbar">
+      <div class="q-dots" id="qDots"></div>
+      <span class="q-slbl" id="qSco">0/15</span>
+    </div>
+    <div class="card">
+      <div class="q-txt" id="qTxt">Loading…</div>
+      <div id="qOpts"></div>
+      <div class="q-fb" id="qFB" style="display:none"></div>
+      <button class="next-btn" id="qNext" style="display:none" onclick="nextQ()">Next →</button>
+    </div>
+  </div>
+  <div id="qEnd" style="display:none">
+    <div class="card score-box">
+      <div class="score-big" id="sBig">—</div>
+      <div class="score-den" id="sDen"></div>
+      <div class="score-msg" id="sMsg"></div>
+      <button class="retry-btn" onclick="resetQuiz()">Try again ↺</button>
+    </div>
+  </div>
+</div>
+
+<!-- MATCHING EXERCISES -->
+<div id="sec-matching" class="sec">
+  <div class="mx-intro">
+    <h3>🔀 Matching Exercises</h3>
+    <p>Tap an item on the left, then its match on the right. 5 different exercise sets.</p>
+  </div>
+  <div class="mx-tabs" id="mxTabs">
+    <button class="mx-tab on" onclick="loadMx(0,this)">Components</button>
+    <button class="mx-tab" onclick="loadMx(1,this)">Requirements</button>
+    <button class="mx-tab" onclick="loadMx(2,this)">Clasp → Indication</button>
+    <button class="mx-tab" onclick="loadMx(3,this)">Clasp → Feature</button>
+    <button class="mx-tab" onclick="loadMx(4,this)">Sequence</button>
+  </div>
+  <div id="mxBody"></div>
+</div>
+
+</div><!-- /content -->
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <button class="ni on" id="nav-home" onclick="goTo('home')">
+    <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1V9.5z"/><polyline points="9,21 9,12 15,12 15,21"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="ni" id="nav-tutor" onclick="goTo('tutor')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span>Tutor</span>
+  </button>
+  <button class="ni" id="nav-flashcards" onclick="goTo('flashcards')">
+    <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+    <span>Cards</span>
+  </button>
+  <button class="ni" id="nav-quiz" onclick="goTo('quiz')">
+    <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+    <span>Quiz</span>
+  </button>
+  <button class="ni" id="nav-matching" onclick="goTo('matching')">
+    <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+    <span>Match</span>
+  </button>
+</nav>
+
+<script>
+// ══════════════════════════════════════════
+// FLASHCARD DATA — 28 cards, Direct Retainers only
+// ══════════════════════════════════════════
+const CARDS = [
+  // Classification
+  {q:'What is a direct retainer?', a:'Any unit of the RPD that engages an abutment tooth to resist displacement of the prosthesis away from the basal seat tissue (resists vertical dislodging forces).', cat:'class'},
+  {q:'Name the 3 main types of direct retainers.', a:'1. Intracoronal attachments (within crown contour), 2. Extracoronal attachments (outside crown contour), 3. Clasp assemblies (most common in clinical practice).', cat:'class'},
+  {q:'What is the difference between a precision and semi-precision attachment?', a:'Precision: fabricated in metal using high-precision manufacturing. Semi-precision: supplied as wax/plastic patterns cast in the laboratory. Both have matrix (receptacle in tooth) and patrix (projection on denture).', cat:'class'},
+  {q:'Name 4 forms of extracoronal attachments.', a:'Telescopic crowns, Magnets, Bar attachments, Stud attachments.', cat:'class'},
+  {q:'What is the suprabulge vs. infrabalge clasp distinction?', a:'Suprabulge (circumferential): retentive arm approaches undercut from the OCCLUSAL side — pull-type retention. Infrabalge (bar/Roach): retentive arm approaches from the GINGIVAL side — push-type retention (more effective).', cat:'class'},
+  {q:'Which teeth are best for clasping? Which are least suitable?', a:'Best: Molars, Premolars, Canines, Upper central incisors. Least suitable: Upper lateral incisors and all lower incisors (poor crown form, unfavourable forces).', cat:'class'},
+  // Requirements
+  {q:'List the 6 requirements of a properly designed clasp.', a:'Retention, Support, Reciprocation, Stability (bracing), Encirclement, Passivity. Memory: "Real Students Rarely Sleep, Even Partially."', cat:'req'},
+  {q:'What is RETENTION in clasp design?', a:'Only the terminal third of the retentive arm engages the undercut. The minimum retention necessary to resist reasonable dislodging forces should be used. Factors: depth of undercut, angle of approach, flexibility of clasp arm.', cat:'req'},
+  {q:'What factors affect clasp arm FLEXIBILITY?', a:'Length (longer = more flexible), Diameter (smaller = more flexible), Cross-section (round > half-round), Taper angle (more taper = more flexible), Alloy modulus of elasticity (gold more flexible than Cr-Co; wrought wire > cast), Curvature in multiple planes (increases flexibility).', cat:'req'},
+  {q:'What is SUPPORT in clasp design?', a:'Resistance to gingival displacement of the prosthesis. Provided by a properly designed rest in a prepared rest seat. Transmits functional forces along the long axis of the abutment. Prevents "gum stripping."', cat:'req'},
+  {q:'What is RECIPROCATION in clasp design?', a:'Counterbalancing of lateral forces generated by the retentive arm crossing the height of contour. Achieved by a rigid reciprocal arm on the opposite surface, at or occlusal to the survey line.', cat:'req'},
+  {q:'What is STABILITY/BRACING in clasp design?', a:'Resistance to horizontal forces. Provided by: reciprocal arm, approach arm (occlusal to survey line), minor connector, and proximal plate. Circumferential clasps provide better stability than bar clasps.', cat:'req'},
+  {q:'What is ENCIRCLEMENT and why must it be >180°?', a:'The clasp must contact more than half the tooth circumference (>180°) to prevent the tooth from escaping the clasp arms when lateral forces are applied. Less than 180° allows the tooth to slide out.', cat:'req'},
+  {q:'What is PASSIVITY in clasp design?', a:'When fully seated, the clasp exerts ZERO force on the abutment. It is only activated during denture movement (function) or removal. An active clasp constantly stresses the tooth → bone loss over time.', cat:'req'},
+  {q:'Gingival vs. occlusal approaching clasp: which provides more retention and why?', a:'Gingival approaching (infrabalge/bar) provides more retention — it acts as a PUSH, pressing the denture toward tissue. Occlusal approaching (suprabulge) has a PULL effect — less effective against dislodging forces.', cat:'req'},
+  // Clasp Types
+  {q:'Simple Circlet (Aker) clasp: components, indication, undercut used.', a:'Two-arm suprabulge clasp. Buccal retentive arm + lingual reciprocal arm from common body. CLASP OF CHOICE for tooth-supported RPD (Class III). Engages 0.01" far-zone undercut (away from edentulous space).', cat:'type'},
+  {q:'Reverse Circlet clasp: what is it and when is it used?', a:'Retentive arm originates from mesial side. Used when: (1) undercut is in near zone (adjacent to edentulous space), or (2) bar clasps contraindicated in extension bases. Mesial rest placement reduces torque to abutment. Disadvantage: may wedge between teeth.', cat:'type'},
+  {q:'Embrasure (Double Aker) clasp: describe and indicate.', a:'Two circlet clasps joined at origin — double rests, double retentive arms, double reciprocal arms. Used in Class II/III (no modifications) and Class IV, on side of arch with NO edentulous spaces. Double rests prevent interproximal wedging.', cat:'type'},
+  {q:'Ring clasp: indication and special requirement.', a:'Single-arm suprabulge clasp for isolated tilted molars. Mandibular: mesially/lingually tilted. Maxillary: mesially/buccally tilted. Near-zone undercut. MUST have supporting strut or auxiliary rest — without it, no reciprocation.', cat:'type'},
+  {q:'RPA clasp: components and indication.', a:'R = mesial Rest, P = Proximal plate (distal), A = Aker arm (cast circumferential retentive arm). Used in extension bases when bar clasp is CONTRAINDICATED and undercut is in the far zone.', cat:'type'},
+  {q:'Bar clasp design rules (5 key rules).', a:'1. ≥3 mm from gingival margin. 2. Vestibular depth ≥5 mm. 3. Cross gingival margin at 90°. 4. Uniform taper throughout. 5. Vertical portions ≥5 mm apart. Approach arm must NOT impinge on soft tissue or be in deep tissue undercuts.', cat:'type'},
+  {q:'What are the contraindications for bar (gingival approaching) clasps?', a:'Deep cervical undercut >0.01 inch, severe soft tissue or bony undercuts, vestibule <5 mm, high frenal attachments crossing approach arm, compromised periodontal health, severe buccal or lingual tilt of abutment.', cat:'type'},
+  {q:'RPI clasp: components, indication, and how encirclement is achieved.', a:'R = mesial Rest, P = Proximal plate, I = I-bar retentive arm. For tooth-MUCOSA borne RPD (Class I & II Kennedy). Three-point encirclement: I-bar facially + mesial rest + distal proximal plate.', cat:'type'},
+  {q:'T-clasp vs. Modified T-clasp vs. Y-clasp: key differences.', a:'T-clasp: two horizontal projections — distal engages undercut (0.01"), mesial is above survey line for bracing. Modified T: lacks the non-retentive projection — better esthetics, used on canines/premolars. Y-clasp: BOTH projections below the survey line.', cat:'type'},
+  {q:'Combination clasp: components, material, indication, advantages.', a:'Cast rest + cast reciprocal arm + WROUGHT WIRE retentive arm (0.7–0.8 mm round stainless steel). For Class I/II when undercut is at far line angle. Advantages: more flexible, stress-breaking, better esthetics, less tooth contact.', cat:'type'},
+  {q:'What is the RPI clasp distribution of encirclement?', a:'Three-point encirclement: (1) I-bar retentive arm on the mid-facial surface, (2) mesial rest at the mesio-lingual, (3) distal proximal plate. Reciprocation provided by the proximal plate + minor connector of mesial rest.', cat:'type'},
+  {q:'Clasp distribution rules: min, max, and configurations.', a:'Maximum: 4 clasps. Minimum: 2 clasps. Quadrilateral (4 corners): Class III and IV. Tripodal (3 clasps): Class II, III, IV. Bilateral (2 clasps): Class I Kennedy.', cat:'type'},
+  {q:'Why do extension bases (Class I/II) require FLEXIBLE clasps?', a:'Extension bases rotate under load because the soft tissue is compressible. A rigid clasp transmits this rotation as torque directly to the abutment tooth, causing tipping and bone loss. Flexible clasps (RPI, RPA, combination, reverse circlet, bar) allow the denture to rotate around the rest without torquing the abutment.', cat:'type'},
+];
+
+// ══════════════════════════════════════════
+// QUIZ DATA — 15 questions
+// ══════════════════════════════════════════
+const QUIZ = [
+  {q:'Which component of the clasp assembly resists VERTICAL (gingival) displacement of the prosthesis?',
+   opts:['Retentive arm','Reciprocal arm','Rest','Minor connector'],ans:2,
+   exp:'The rest, seated in a prepared rest seat, transmits occlusal forces along the long axis of the tooth and prevents the denture from sinking into the gum.'},
+  {q:'The terminal third of the retentive arm is placed:',
+   opts:['Above the survey line (supra-bulge)','Below the survey line (infra-bulge)','At the occlusal surface','On the guiding plane'],ans:1,
+   exp:'Only the terminal third of the retentive arm enters the infra-bulge zone (below the survey line) where the undercut is located. The rest of the arm remains supra-bulge and provides bracing.'},
+  {q:'A gingival-approaching (infrabalge) clasp provides what type of retention compared to an occlusal-approaching clasp?',
+   opts:['Less retention — pull effect','Equal retention','More retention — push effect','No difference'],ans:2,
+   exp:'The bar clasp approaches from below and pushes the denture toward the tissue when activated — this push-type retention is more effective than the pull-type of suprabulge clasps.'},
+  {q:'Which 6 requirements memory aid is correct?',
+   opts:['"Really Stupid Rabbits Smell Extremely Peculiar"','Real Students Rarely Sleep, Even Partially','Retention Support Rigidity Stability Encirclement Passivity','Resistance Stability Reciprocation Strength Elasticity Pressure'],ans:1,
+   exp:'Retention, Support, Reciprocation, Stability, Encirclement, Passivity — the first letters spell SRRSEP and the mnemonic is "Real Students Rarely Sleep, Even Partially."'},
+  {q:'Which of the following INCREASES flexibility of a clasp arm?',
+   opts:['Shorter arm length','Larger diameter','Round cross-section (vs half-round)','Higher modulus of elasticity'],ans:2,
+   exp:'A round cross-section flexes in all directions (more flexible). Shorter arm, larger diameter, and higher modulus of elasticity all DECREASE flexibility.'},
+  {q:'The Simple Circlet (Aker) clasp is the clasp of choice for:',
+   opts:['Tooth-mucosa borne RPD (Class I)','Isolated tilted molars','Tooth-supported RPD (Class III)','Extension base with near-zone undercut'],ans:2,
+   exp:'The simple circlet fulfils all 6 requirements, is simple to construct, and is ideal for Class III (tooth-supported) RPD where functional rotation is not a concern.'},
+  {q:'Which of these is a contraindication for using a bar (gingival approaching) clasp?',
+   opts:['Vestibular depth of 6 mm','Undercut of 0.01 inch','Vestibular depth of 3 mm','Good periodontal health'],ans:2,
+   exp:'The approach arm needs ≥5 mm vestibular depth to run without impinging on soft tissue. A 3 mm vestibule is insufficient — the arm would press against the mucosa.'},
+  {q:'The RPI clasp is most commonly used in:',
+   opts:['Class III with multiple modifications','Class I and II tooth-mucosa borne RPD','Class IV anterior edentulous space','Isolated molar abutments'],ans:1,
+   exp:'RPI (Rest + Proximal plate + I-bar) is designed for extension bases. The I-bar is flexible enough to allow functional rotation without torquing the terminal abutment.'},
+  {q:'A clasp must encircle more than ___ of the tooth to fulfil the encirclement requirement:',
+   opts:['90°','120°','150°','180°'],ans:3,
+   exp:'More than 180° (more than half the circumference) is required. This ensures that if a lateral force is applied, the tooth cannot escape sideways out of the clasp arms.'},
+  {q:'In a COMBINATION clasp, what material is the retentive arm made of?',
+   opts:['Cast cobalt-chromium','Cast gold alloy','Wrought stainless steel wire (0.7–0.8 mm round)','Acrylic resin'],ans:2,
+   exp:'The wrought wire retentive arm is round in cross-section, transmits less force, is more flexible, and provides stress-breaking action — making it ideal for extension base RPDs.'},
+  {q:'A ring clasp is indicated for:',
+   opts:['Class III bounded saddle with bilateral abutments','Isolated tilted molars with near-zone undercut','Extension base when bar clasp is contraindicated','Patients with high caries risk needing minimum tooth coverage'],ans:1,
+   exp:'The ring clasp wraps nearly the entire circumference of an isolated tilted molar whose usable undercut is on the same side as the edentulous space (near zone).'},
+  {q:'Which clasp requires a supporting strut or auxiliary rest to ensure rigidity and reciprocation?',
+   opts:['Simple circlet','RPI','Ring clasp','Embrasure clasp'],ans:2,
+   exp:'Because of its single long arm encircling the tooth, the ring clasp lacks inherent reciprocation. A supporting strut or auxiliary rest must be added, otherwise the arm opens and closes with no counterbalance.'},
+  {q:'What does PASSIVITY mean in clasp design?',
+   opts:['The clasp fits loosely around the tooth','The clasp exerts no force on the tooth when the RPD is fully seated','The clasp is made of a passive (non-metallic) material','The clasp does not engage any undercut'],ans:1,
+   exp:'Passivity means zero active force on the abutment when the prosthesis is completely seated. Force is only applied when the denture moves (function) or is being removed. A non-passive clasp constantly stresses the periodontium.'},
+  {q:'For a Class I Kennedy (bilateral posterior extension base), the minimum acceptable clasp distribution is:',
+   opts:['Quadrilateral (4 clasps at corners)','Tripodal (3 clasps)','Bilateral (2 clasps, one on each side)','A single clasp at the most posterior abutment'],ans:2,
+   exp:'Class I Kennedy uses bilateral configuration — one clasp on each side of the arch. This is the minimum (2 clasps total). The maximum number of clasps used in any RPD is 4.'},
+  {q:'The Embrasure (Double Aker) clasp is used:',
+   opts:['On extension base RPDs (Class I/II)','On isolated tilted molars in Class II','On the side of the arch with NO edentulous spaces in Class II/III','On anterior teeth only (Class IV)'],ans:2,
+   exp:'The embrasure clasp straddles two adjacent teeth with no edentulous space between them. It is used in Class II/III (no modifications) and Class IV, typically on the non-edentulous side of the arch.'},
+];
+
+// ══════════════════════════════════════════
+// MATCHING DATA — 5 exercises
+// ══════════════════════════════════════════
+const MX_SETS = [
+  {
+    title:'Components of Clasp Assembly',
+    type:'match',
+    pairs:[
+      {left:'Retentive arm', right:'Flexible tip — only terminal third enters undercut (infra-bulge)'},
+      {left:'Reciprocal arm', right:'Rigid throughout — counteracts lateral forces, placed supra-bulge'},
+      {left:'Rest', right:'Resists gingival displacement — transmits forces along long axis of tooth'},
+      {left:'Minor connector', right:'Joins the clasp assembly to the RPD framework'},
+      {left:'Matrix', right:'Metal receptacle within the abutment (intracoronal attachment)'},
+      {left:'Patrix', right:'Projection on the RPD that engages the matrix (intracoronal attachment)'},
+    ]
+  },
+  {
+    title:'6 Requirements — Match to Definition',
+    type:'match',
+    pairs:[
+      {left:'Retention', right:'Terminal third of arm engages undercut; minimum force needed'},
+      {left:'Support', right:'Rest resists vertical (gingival) displacement of the prosthesis'},
+      {left:'Reciprocation', right:'Rigid arm counteracts lateral forces from retentive arm crossing survey line'},
+      {left:'Stability', right:'Rigid components resist horizontal and rotational forces'},
+      {left:'Encirclement', right:'Clasp contacts >180° of tooth to prevent lateral escape'},
+      {left:'Passivity', right:'Zero force on tooth when RPD is fully seated'},
+    ]
+  },
+  {
+    title:'Clasp Type → Indication',
+    type:'match',
+    pairs:[
+      {left:'Simple Circlet (Aker)', right:'Tooth-supported RPD (Class III) — far-zone undercut'},
+      {left:'RPI Clasp', right:'Class I & II tooth-mucosa borne RPD — flexible I-bar'},
+      {left:'Ring Clasp', right:'Isolated tilted molar — near-zone undercut'},
+      {left:'Embrasure Clasp', right:'Side of arch with NO edentulous spaces (Class II/III/IV)'},
+      {left:'Combination Clasp', right:'Class I/II extension base — far line angle undercut'},
+      {left:'Reverse Circlet', right:'Near-zone undercut OR bar clasp contraindicated in extension base'},
+    ]
+  },
+  {
+    title:'Clasp Type → Unique Feature',
+    type:'match',
+    pairs:[
+      {left:'Bar (Roach) clasp', right:'Must be ≥3 mm from gingival margin; ≥5 mm vestibular depth; crosses gingival margin at 90°'},
+      {left:'Ring clasp', right:'Single-arm; needs supporting strut or auxiliary rest for reciprocation'},
+      {left:'T-clasp', right:'Two horizontal projections — one retentive (distal), one bracing (mesial above survey line)'},
+      {left:'Y-clasp', right:'Like T-clasp but BOTH projections are below the survey line'},
+      {left:'RPA clasp', right:'Mesial rest + Proximal plate + Aker arm; used when bar clasp contraindicated, far-zone undercut'},
+      {left:'Wrought wire clasp', right:'Round stainless steel 0.7–0.8 mm; embedded in acrylic; high flexibility; most common in transitional dentures'},
+    ]
+  },
+  {
+    title:'Put the 6 Requirements in the Correct Order (SRRSEP)',
+    type:'sequence',
+    items:['Retention','Support','Reciprocation','Stability','Encirclement','Passivity'],
+    hint:'Memory: "Real Students Rarely Sleep, Even Partially"'
+  }
+];
+
+// ══════════════════════════════════════════
+// KNOWLEDGE BASE — Tutor offline content
+// ══════════════════════════════════════════
+const KB = {
+  classification:{
+    label:'Classification of Direct Retainers',
+    content:[
+      'Direct retainers resist displacement of the RPD away from the basal seat tissue — they counteract vertical dislodging forces (gravity, sticky food, functional leverage from extension bases).',
+      '— 3 Main Categories —',
+      'INTRACORONAL ATTACHMENTS: Located within the normal contour of the abutment crown. Require a large well-formed crown. Components: Matrix (receptacle inside tooth) and Patrix (projection on RPD). Types: Precision (high-precision metal manufacturing) and Semi-precision (wax/plastic patterns cast in lab).',
+      'EXTRACORONAL ATTACHMENTS: Located outside normal crown contour. Types: Telescopic crowns, Magnets, Bar attachments, Stud attachments. Gain retention from closely fitting matrix and patrix.',
+      'CLASP ASSEMBLIES (most common): By approach direction: Suprabulge/circumferential/occlusally-approaching (pull-type) vs. Infrabalge/bar/gingivally-approaching (push-type, more effective). By construction: Cast, Wrought wire, Combination.',
+      '— Best Teeth to Clasp —',
+      'Molars → Premolars → Canines → Upper central incisors. Avoid: upper lateral incisors and all lower incisors (unfavourable crown form).',
+      '— Clasp Distribution —',
+      'Maximum 4 clasps. Minimum 2 clasps. Quadrilateral (4 corners): Class III/IV. Tripodal (3 clasps): Class II/III/IV. Bilateral (2 clasps): Class I Kennedy.'
+    ]
+  },
+  components:{
+    label:'Components of Clasp Assembly',
+    content:[
+      'A properly designed clasp assembly has 4 components:',
+      '1. RETENTIVE ARM: Resists displacement (retention). Only the terminal third is flexible and enters the infra-bulge zone (below survey line, undercut area). The rigid portion (approaching arm) provides bracing. The terminal should be directed occlusally — never toward the gingiva.',
+      '2. RECIPROCAL ARM (Reciprocal Component): Placed on the opposite surface to the retentive arm, at or occlusal to the survey line. Rigid throughout. Counteracts lateral forces generated when the retentive arm crosses the height of contour. Also provides bracing (stability).',
+      '3. REST: Placed in a prepared rest seat. Resists displacement of the clasp in a gingival direction (support). Transmits functional forces along the long axis of the abutment. Without it, the denture becomes a "gum stripper."',
+      '4. MINOR CONNECTOR: Joins the clasp assembly to the rest of the RPD framework. Transmits forces between the clasp and the major connector.',
+      '— Key Rule —',
+      'RETENTIVE arm: flexible tip, infra-bulge only at the terminal third. RECIPROCAL arm: rigid throughout, always supra-bulge. Confusing these is the most common exam mistake.'
+    ]
+  },
+  requirements:{
+    label:'6 Requirements of a Properly Designed Clasp',
+    content:[
+      'Memory: "Real Students Rarely Sleep, Even Partially" = Retention, Support, Reciprocation, Stability, Encirclement, Passivity.',
+      '1. RETENTION: Only terminal third of retentive arm engages undercut. Use minimum necessary retention. Factors affecting retention: (a) Depth of undercut — greater depth = greater retention. (b) Angle of approach — gingival approach (push) > occlusal approach (pull). (c) Flexibility — factors: arm length, diameter, cross-section (round > half-round), taper, alloy modulus (gold > Cr-Co; wrought wire > cast), multi-plane curvature.',
+      '2. SUPPORT: Resistance to gingival displacement. A properly designed rest must be present. Prevents "gum stripping." Transmits forces axially along the tooth.',
+      '3. RECIPROCATION: Rigid component on the opposite surface counterbalances lateral forces from the retentive arm passing over the height of contour. The reciprocal arm must be in contact with the tooth before, during, and after the retentive arm engages the undercut.',
+      '4. STABILITY (Bracing): All rigid components in contact with vertically oriented tooth surfaces resist horizontal forces. Provided by: reciprocal arm, approach arm (occlusal to survey line), minor connector, proximal plate. Circumferential clasps provide better stability than bar clasps.',
+      '5. ENCIRCLEMENT: The clasp must contact >180° of the tooth circumference. Prevents the tooth from moving out of the clasp when forces are applied. A clasp contacting <180° cannot prevent lateral tooth displacement.',
+      '6. PASSIVITY: When the RPD is fully seated, the clasp exerts zero active force on the abutment. Only activated during functional movement or removal. A non-passive clasp continuously stresses the tooth → mobility and bone loss.'
+    ]
+  },
+  circumferential:{
+    label:'Circumferential (Suprabulge) Clasps',
+    content:[
+      'All suprabulge clasps approach the undercut from the OCCLUSAL side (pull-type retention). The retentive arm extends cervically from an occlusal direction with uniform taper.',
+      '— SIMPLE CIRCLET (Aker): Clasp of choice for tooth-supported RPD (Class III). Two-arm from common body. Buccal retentive arm (0.01" far-zone undercut), lingual reciprocal arm. Advantages: fulfils all 6 requirements, simple, easy to repair. Disadvantages: more tooth coverage, may impede food deflection.',
+      '— REVERSE CIRCLET: Retentive arm from mesial side. For near-zone undercut OR bar clasp contraindicated. Mesial rest reduces torque forces on abutment. Disadvantage: may wedge between adjacent teeth.',
+      '— EMBRASURE (Double Aker): Two circlet clasps joined at origin. Double rests, double retentive and reciprocal arms. For Class II/III (no mods) and IV. On side with NO edentulous spaces. Double rests prevent interproximal wedging.',
+      '— MULTIPLE CIRCLET: Two opposing circlet clasps joined at tips of reciprocal arms. For periodontally compromised teeth needing splinting. When multiple adjacent undercuts available.',
+      '— RING CLASP: Single-arm for isolated tilted molars. Mandibular: mesially/lingually tilted; Maxillary: mesially/buccally tilted. Near-zone undercut. MUST have supporting strut or auxiliary occlusal rest — without it, no reciprocation.',
+      '— RPA CLASP: Mesial Rest + Proximal plate + Aker arm. Extension base when bar clasp contraindicated AND undercut is in FAR zone.',
+      '— LESS COMMON: Back-action (buccally tilted premolars, engages 0.02" undercut), Extended arm, Reverse back-action, Half-and-half, Onlay clasp (covers entire occlusal surface, for correction of occlusal surface or caries-resistant patients).'
+    ]
+  },
+  'bar-clasps':{
+    label:'Bar (Infrabalge/Gingival Approaching) Clasps',
+    content:[
+      'Bar clasps arise from the RPD framework and approach the retentive undercut from the GINGIVAL direction (push-type retention — more effective than suprabulge).',
+      '— DESIGN RULES (must know all 5) —',
+      '1. Superior border of approach arm ≥3 mm from gingival margin.',
+      '2. Vestibular depth ≥5 mm for the approach arm (functional depth).',
+      '3. Vertical portion crosses gingival margin at 90°.',
+      '4. Approach arm must be uniformly tapered.',
+      '5. Vertical portions of different clasps must be ≥5 mm apart.',
+      'The tissue surface must be smooth, well polished. Slight relief under the approach arm to avoid tissue impingement.',
+      '— CONTRAINDICATIONS —',
+      'Deep cervical undercut >0.01", severe soft tissue/bony undercut, vestibule <5 mm, high frenal attachment, poor periodontal health, severe buccal/lingual tilt.',
+      '— TYPES BY TERMINAL SHAPE: T, Y, L, I (I-bar), U, S —',
+      'RPI CLASP: Mesial Rest + Proximal plate + I-bar. Class I & II tooth-mucosa borne RPD. Retentive terminal: mid-facial or slightly mesial. Three-point encirclement (I-bar + mesial rest + distal proximal plate). Reciprocation: proximal plate + minor connector of mesial rest.',
+      'T-CLASP: Class I/II, disto-facial undercut. Two horizontal projections — distal engages undercut (0.01"), mesial is above survey line for bracing. Contraindicated when height of contour is at the occlusal third.',
+      'MODIFIED T-CLASP: T-clasp without the non-retentive projection. Better esthetics, used on canines/premolars.',
+      'Y-CLASP: Like T-clasp but BOTH projections are below the survey line.',
+      '— WROUGHT WIRE CLASPS: Round stainless steel 0.7–0.8 mm. Circumferential wrought wire clasp and Embrasure wrought wire clasp (Half-Jackson). Most common in interim/transitional acrylic prostheses.',
+      '— COMBINATION CLASP: Cast rest + cast reciprocal arm + wrought wire retentive arm. Class I/II, far line angle undercut. Stress-breaking, more flexible, better esthetics, less tooth contact.'
+    ]
+  },
+  selection:{
+    label:'Criteria for Clasp Selection',
+    content:[
+      'The choice of clasp type depends on several clinical factors:',
+      '1. TYPE OF SUPPORT: Tooth-borne RPD (Class III) — all circumferential clasps suitable. Tooth-mucosa borne (Class I/II) — need flexible clasps: RPI, RPA, Reverse circlet, Combination, T-clasp, Modified T-clasp, Bar clasps. (Rigid circumferential clasps transmit torque forces to the abutment tooth during functional rotation of the extension base.)',
+      '2. AMOUNT OF TOOTH SURFACE COVERAGE: High caries risk → prefer clasps with minimum tooth coverage (bar clasps, combination clasp, wrought wire) to reduce plaque accumulation.',
+      '3. ANATOMIC LIMITATIONS: Soft tissue undercuts → contraindicate gingival approach clasps. Deep occlusion → may interfere with circumferential clasp arm placement.',
+      '4. LOCATION AND EXTENT OF UNDERCUTS: Near-zone undercut → reverse circlet, ring clasp, RPI. Far-zone undercut → simple circlet, RPA.',
+      '5. ORAL HYGIENE AND PATIENT AWARENESS.',
+      '6. POSITION OF THE SURVEY LINE: Influences which arm is retentive and which is reciprocal.',
+      '— KEY RULE —',
+      'Extension base = FLEXIBLE clasp (to allow rotation without torquing abutment). Tooth-supported = RIGID clasp (no rotation occurs). This is the most clinically important decision in RPD clasp selection.'
+    ]
+  }
+};
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let currentTab='home', activeTopic='', fcIdx=0, fcCat='all', fcFlipped=false;
+let qIdx=0, qData=[], qAnswers=[];
+let mxState={setIdx:0, selLeft:null, selRight:null, matched:{}, score:0, seqOrder:[]};
+let deferredInstall=null;
+
+// ══════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════
+function goTo(tab){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(b=>b.classList.remove('on'));
+  document.getElementById('sec-'+tab).classList.add('on');
+  document.getElementById('nav-'+tab).classList.add('on');
+  currentTab=tab;
+  if(tab==='flashcards') renderFC();
+  if(tab==='quiz'){if(!qData.length)startQuiz(); renderQ();}
+  if(tab==='matching') loadMx(mxState.setIdx, document.querySelectorAll('.mx-tab')[mxState.setIdx]);
+}
+
+// ══════════════════════════════════════════
+// TUTOR
+// ══════════════════════════════════════════
+function pickTopic(el,key){
+  document.querySelectorAll('.tpill').forEach(p=>p.classList.remove('sel'));
+  el.classList.add('sel');
+  activeTopic=key;
+  document.getElementById('chatTopicLabel').textContent=KB[key].label;
+  showContent(KB[key].content);
+}
+function doChip(type){
+  if(!activeTopic){toast('Select a subtopic first');return;}
+  const kb=KB[activeTopic];
+  if(type==='classify') showContent(['Classification context for: '+kb.label, ...kb.content.filter(l=>l.toLowerCase().includes('type')||l.toLowerCase().includes('classif')||l.startsWith('—'))]);
+  else if(type==='steps') showContent(kb.content);
+  else if(type==='mistakes') showMistakes(activeTopic);
+  else if(type==='compare') showCompare(activeTopic);
+  else if(type==='why') showWhy(activeTopic);
+}
+function sendChat(){
+  const inp=document.getElementById('chatInp');
+  const q=inp.value.trim(); if(!q) return;
+  inp.value='';
+  const ql=q.toLowerCase();
+  // topic match
+  for(const[k,v] of Object.entries(KB)){
+    if(ql.includes(k.replace('-',' '))||ql.includes(v.label.toLowerCase().substring(0,6))){
+      activeTopic=k; showContent(v.content); return;
+    }
+  }
+  if(ql.includes('mistake')||ql.includes('error')||ql.includes('avoid')) showMistakes(activeTopic||'requirements');
+  else if(ql.includes('classif')||ql.includes('type')||ql.includes('kind')) {showContent(KB.classification.content);}
+  else if(ql.includes('component')||ql.includes('part')) {showContent(KB.components.content);}
+  else if(ql.includes('require')||ql.includes('srrsep')||ql.includes('passiv')||ql.includes('encircl')||ql.includes('reciproc')||ql.includes('support')||ql.includes('retent')||ql.includes('stabil')) {showContent(KB.requirements.content);}
+  else if(ql.includes('bar')||ql.includes('rpi')||ql.includes('infrabalge')||ql.includes('gingival')) {showContent(KB['bar-clasps'].content);}
+  else if(ql.includes('circumfer')||ql.includes('aker')||ql.includes('suprabulge')||ql.includes('ring')||ql.includes('embrasure')||ql.includes('rpa')) {showContent(KB.circumferential.content);}
+  else if(ql.includes('select')||ql.includes('criteria')||ql.includes('choose')||ql.includes('extension')||ql.includes('class i')||ql.includes('class ii')) {showContent(KB.selection.content);}
+  else showContent(['I can answer questions about any part of Direct Retainers. Try asking about:','Classification of direct retainers','Components of clasp assembly','The 6 requirements (SRRSEP)','Circumferential clasps (Aker, Ring, Embrasure, RPA)','Bar clasps (RPI, T-clasp, Y-clasp, design rules)','Clasp selection criteria']);
+}
+function showMistakes(key){
+  const m={
+    classification:['Thinking the entire retentive arm is in the undercut — ONLY the terminal third.','Confusing suprabulge (pull, less effective) with infrabalge (push, more effective).','Thinking gold alloy is stiffer than Cr-Co — gold has a LOWER modulus of elasticity (more flexible).'],
+    components:['Confusing retentive arm (flexible, infra-bulge) with reciprocal arm (rigid, supra-bulge throughout).','Thinking the rest provides retention — it provides SUPPORT (resists gingival displacement).','Forgetting the minor connector — it is a component, not just a connector wire.'],
+    requirements:['Thinking passivity = loose fit. Passivity = zero active force when seated.','Thinking encirclement just means "wrap around" — it specifically means >180° contact.','Confusing support (rest, vertical/axial forces) with stability (horizontal/rotational forces).','Stating that flexibility is increased by a larger diameter — WRONG. Smaller diameter = more flexible.'],
+    circumferential:['Using simple circlet on extension base (Class I/II) — transmits torque to abutment.','Ring clasp without supporting strut — arm flexes with no reciprocation.','Embrasure clasp on extension base saddle side — it is only for the side with NO edentulous spaces.'],
+    'bar-clasps':['Bar clasp with vestibule <5 mm — approach arm impinges on soft tissue.','Bar clasp with undercut >0.01" — requires excessive relief causing food trapping.','Confusing RPI (I-bar) with RPA (Aker arm) — both have mesial rest + proximal plate but different retentive arm and indication.'],
+    selection:['Using a rigid clasp (simple circlet) on an extension base — torques the abutment during function.','Not considering caries risk — bar clasps and combination clasps have less tooth coverage → better for high-caries patients.','Ignoring the survey line position when selecting the retentive and reciprocal arms.']
+  };
+  showContent(['Common mistakes — '+(KB[key]||KB.requirements).label+':', ...(m[key]||m.requirements)]);
+}
+function showCompare(key){
+  const c={
+    circumferential:['SIMPLE CIRCLET vs. REVERSE CIRCLET: Circlet = far-zone undercut, tooth-supported. Reverse = near-zone undercut OR extension base when bar contraindicated.','SIMPLE CIRCLET vs. RING CLASP: Circlet = standard abutment. Ring = isolated tilted molar with undercut adjacent to edentulous space.','EMBRASURE vs. MULTIPLE CIRCLET: Embrasure = two teeth with no edentulous space between (joined at origin). Multiple = two teeth joined at tips of reciprocal arms (for splinting periodontally compromised teeth).'],
+    'bar-clasps':['BAR CLASP vs. CIRCUMFERENTIAL: Bar = push-type (more retention), better esthetics, less tooth contact. Circumferential = pull-type, better stability, wider indications.','RPI vs. RPA: Both for extension bases. RPI = I-bar retentive arm, mid-facial near-zone undercut. RPA = Aker arm, far-zone undercut, when bar clasp contraindicated.','T-CLASP vs. MODIFIED T vs. Y-CLASP: T = two projections (one retentive distal, one bracing mesial above survey line). Modified T = no bracing projection (better esthetics, for canines/premolars). Y = both projections below survey line.'],
+    requirements:['RETENTION vs. STABILITY: Retention resists removal along the path of insertion (vertical forces). Stability resists lateral/horizontal forces perpendicular to the path of insertion.','SUPPORT vs. RETENTION: Support resists vertical forces INTO the tissue (gingival direction). Retention resists vertical forces AWAY from the tissue (dislodging direction).','RECIPROCATION vs. STABILITY: Reciprocation specifically counteracts the lateral force from the retentive arm crossing the height of contour. Stability is a broader property resisting all horizontal forces.']
+  };
+  showContent(['Comparison — '+(KB[key]||KB.requirements).label+':', ...(c[key]||c.requirements)]);
+}
+function showWhy(key){
+  const w={
+    classification:'Direct retainers are what make the RPD stay in the mouth. Without them, any dislodging force — gravity (maxillary dentures), sticky food, or functional leverage — would immediately remove the prosthesis. The classification matters clinically because each type has different indications, preparation requirements, and force transmission characteristics. Clasps are the most common type because they can be added without crowning the abutment, are adjustable, and allow the denture to be removed for cleaning.',
+    components:'Each component serves a distinct biomechanical role. The retentive arm tip snaps into the undercut to hold the denture in. The reciprocal arm prevents the abutment from being pushed sideways when the retentive arm enters or exits the undercut. Without reciprocation, every insertion and removal of the RPD would apply a lateral tipping force to the abutment tooth — accumulating into tooth migration and bone loss over months. The rest prevents the denture from sinking into the gum under load, transmitting forces axially. The minor connector transfers all these forces to the major connector and distributes them throughout the framework.',
+    requirements:'The 6 requirements work as an integrated system — each addresses a different failure mode. Without retention: denture falls out. Without support: denture sinks into gum, clasp "strips" the gingival tissue. Without reciprocation: every insertion/removal tips the abutment. Without stability: denture rocks horizontally, abrading the ridge. Without encirclement: a lateral force pops the tooth out of the clasp. Without passivity: constant chronic stress causes tooth mobility and bone loss.',
+    circumferential:'Circumferential clasps are the backbone of RPD retention. Their primary advantage is stability — because they contact the tooth from the occlusal side with rigid arms, they resist horizontal forces very effectively. This makes them ideal for Class III (tooth-supported) RPDs where the denture does not rotate under load. Understanding each type allows you to match the clasp to the specific anatomy: if a molar is isolated and tilted, you cannot use a standard circlet — you need a ring clasp. If the undercut is on the wrong side, you need a reverse circlet.',
+    'bar-clasps':'Bar clasps provide more effective retention (push-type) than circumferential clasps, better esthetics (less visible metal), and less tooth coverage (better oral hygiene). However, they are only safe when the vestibule is deep enough, the tissue undercuts are manageable, and the periodontal tissues are healthy. The RPI clasp is the most clinically important infrabalge clasp — it allows the extension base to rotate under load (as the soft tissue compresses) without transmitting torque to the abutment. This is the single most important protective mechanism for extension base abutment teeth.',
+    selection:'Clasp selection is where prosthodontic theory meets clinical reality. The most important decision is: does this RPD have an extension base? If yes, the terminal abutment must be protected with a flexible clasp (RPI, combination, bar clasp) that allows functional rotation. Using a rigid clasp here directly translates every bite into a torquing force on the abutment tooth — the primary cause of abutment tooth loss in RPD patients over time. Getting this decision right means the RPD can function for many years without harming the remaining teeth.'
+  };
+  showContent([w[key]||'Clinical importance: correct clasp selection determines long-term preservation of abutment teeth and overall RPD success.']);
+}
+function showContent(lines){
+  const body=document.getElementById('chatBody');
+  let html='';
+  for(const line of lines){
+    const t=(line||'').trim(); if(!t) continue;
+    if(t.startsWith('—')&&t.endsWith('—')){
+      html+=`<div class="sh">${t.replace(/^—\s*/,'').replace(/\s*—$/,'')}</div>`;
+    } else if(t.match(/^\d+\.\s/) || t.startsWith('→')||t.startsWith('-')){
+      html+=`<div class="blt">${t.replace(/^[\d]+\.\s*/,'').replace(/^[-→]\s*/,'')}</div>`;
+    } else {
+      html+=`<p>${t}</p>`;
+    }
+  }
+  body.innerHTML=html||'<p>No content.</p>';
+}
+
+// ══════════════════════════════════════════
+// FLASHCARDS
+// ══════════════════════════════════════════
+function getCards(){return fcCat==='all'?CARDS:CARDS.filter(c=>c.cat===fcCat);}
+function renderFC(){
+  fcFlipped=false;
+  document.getElementById('fcCard').classList.remove('flipped');
+  loadCard();
+}
+function loadCard(){
+  const cards=getCards();
+  const idx=fcIdx%cards.length;
+  const c=cards[idx];
+  document.getElementById('fcQ').textContent=c.q;
+  document.getElementById('fcA').textContent=c.a;
+  document.getElementById('fcCnt').textContent=(idx+1)+' / '+cards.length;
+  const catColors={class:'background:var(--blue-light);color:var(--blue2)',req:'background:var(--green-light);color:var(--green)',type:'background:var(--purple-light);color:var(--purple)'};
+  document.getElementById('fcBadge').style.cssText=catColors[c.cat]||catColors.class;
+  const d=document.getElementById('fcDots');
+  d.innerHTML='';
+  cards.forEach((_,i)=>{const dot=document.createElement('div');dot.className='fc-dot'+(i<idx?' seen':'');d.appendChild(dot);});
+}
+function flipCard(){fcFlipped=!fcFlipped;document.getElementById('fcCard').classList.toggle('flipped',fcFlipped);}
+function fcMove(dir){
+  const cards=getCards();
+  fcIdx=(fcIdx+dir+cards.length)%cards.length;
+  fcFlipped=false;
+  document.getElementById('fcCard').classList.remove('flipped');
+  loadCard();
+}
+function setFcCat(cat,el){
+  fcCat=cat;fcIdx=0;
+  document.querySelectorAll('.fc-flt button').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  renderFC();
+}
+
+// ══════════════════════════════════════════
+// QUIZ
+// ══════════════════════════════════════════
+function startQuiz(){qData=[...QUIZ].sort(()=>Math.random()-.5);qAnswers=new Array(qData.length).fill(null);qIdx=0;}
+function renderQ(){
+  const q=qData[qIdx];
+  document.getElementById('qTxt').textContent=(qIdx+1)+'. '+q.q;
+  const opts=document.getElementById('qOpts');
+  opts.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='opt';b.textContent=o;b.onclick=()=>pickAnswer(i);opts.appendChild(b);
+  });
+  document.getElementById('qFB').style.display='none';
+  document.getElementById('qNext').style.display='none';
+  const dots=document.getElementById('qDots');
+  dots.innerHTML='';
+  qData.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='qd'+(i===qIdx?' cur':qAnswers[i]!==null?(qAnswers[i]===qData[i].ans?' ok':' bad'):'');
+    dots.appendChild(d);
+  });
+  document.getElementById('qSco').textContent=qAnswers.filter((a,i)=>a!==null&&a===qData[i].ans).length+'/'+qData.length;
+  document.getElementById('qPlay').style.display='block';
+  document.getElementById('qEnd').style.display='none';
+}
+function pickAnswer(i){
+  if(qAnswers[qIdx]!==null) return;
+  qAnswers[qIdx]=i;
+  const q=qData[qIdx];
+  document.querySelectorAll('.opt').forEach((b,idx)=>{
+    b.disabled=true;
+    if(idx===q.ans) b.classList.add('correct');
+    else if(idx===i&&i!==q.ans) b.classList.add('wrong');
+  });
+  const fb=document.getElementById('qFB');
+  fb.style.display='block';
+  fb.className='q-fb '+(i===q.ans?'ok':'bad');
+  fb.textContent=(i===q.ans?'✓ Correct! ':'✗ Incorrect. ')+q.exp;
+  const nb=document.getElementById('qNext');
+  nb.style.display='block';
+  nb.textContent=qIdx<qData.length-1?'Next →':'See results';
+}
+function nextQ(){qIdx++;if(qIdx>=qData.length)showScore();else renderQ();}
+function showScore(){
+  const sc=qAnswers.filter((a,i)=>a===qData[i].ans).length;
+  const pct=Math.round(sc/qData.length*100);
+  document.getElementById('sBig').textContent=sc;
+  document.getElementById('sDen').textContent='out of '+qData.length+' ('+pct+'%)';
+  document.getElementById('sMsg').textContent=pct>=80?'🎉 Excellent! You know your direct retainers well.':pct>=60?'👍 Good. Review the questions you missed.':'📚 Keep studying — revisit the tutor sections and flashcards.';
+  document.getElementById('qPlay').style.display='none';
+  document.getElementById('qEnd').style.display='block';
+}
+function resetQuiz(){startQuiz();renderQ();}
+
+// ══════════════════════════════════════════
+// MATCHING EXERCISES
+// ══════════════════════════════════════════
+function loadMx(idx, el){
+  mxState.setIdx=idx;
+  mxState.selLeft=null; mxState.selRight=null; mxState.matched={}; mxState.score=0;
+  document.querySelectorAll('.mx-tab').forEach(b=>b.classList.remove('on'));
+  if(el) el.classList.add('on');
+  const set=MX_SETS[idx];
+  const body=document.getElementById('mxBody');
+  if(set.type==='match') renderMatchGame(set, body);
+  else renderSequenceGame(set, body);
+}
+
+function renderMatchGame(set, body){
+  // Shuffle right side
+  const rights=[...set.pairs.map(p=>p.right)].sort(()=>Math.random()-.5);
+  const lefts=set.pairs.map(p=>p.left);
+  mxState.rights=rights; mxState.lefts=lefts; mxState.pairs=set.pairs;
+
+  let html=`<div class="mx-score-row"><span class="mx-score" id="mxSco">Matched: 0 / ${set.pairs.length}</span><button class="mx-reset" onclick="loadMx(mxState.setIdx,document.querySelectorAll('.mx-tab')[mxState.setIdx])">Reset ↺</button></div>`;
+  html+=`<div class="mx-cols">
+    <div><div class="mx-col-hd">Term</div><div id="mxLeft">`+
+    lefts.map((l,i)=>`<div class="mx-item" id="ml${i}" onclick="mxClickLeft(${i})">${l}</div>`).join('')+
+    `</div></div>
+    <div><div class="mx-col-hd">Definition</div><div id="mxRight">`+
+    rights.map((r,i)=>`<div class="mx-item" id="mr${i}" onclick="mxClickRight(${i})">${r}</div>`).join('')+
+    `</div></div></div>`;
+  body.innerHTML=html;
+}
+
+function mxClickLeft(i){
+  if(mxState.matched['l'+i]) return;
+  document.querySelectorAll('[id^="ml"]').forEach(el=>{if(!el.classList.contains('matched-ok'))el.classList.remove('sel');});
+  document.getElementById('ml'+i).classList.add('sel');
+  mxState.selLeft=i;
+  if(mxState.selRight!==null) tryMatch();
+}
+function mxClickRight(i){
+  if(mxState.matched['r'+i]) return;
+  document.querySelectorAll('[id^="mr"]').forEach(el=>{if(!el.classList.contains('matched-ok'))el.classList.remove('sel');});
+  document.getElementById('mr'+i).classList.add('sel');
+  mxState.selRight=i;
+  if(mxState.selLeft!==null) tryMatch();
+}
+function tryMatch(){
+  const li=mxState.selLeft, ri=mxState.selRight;
+  const leftTerm=mxState.lefts[li];
+  const rightDef=mxState.rights[ri];
+  const correct=mxState.pairs.find(p=>p.left===leftTerm&&p.right===rightDef);
+  const lEl=document.getElementById('ml'+li);
+  const rEl=document.getElementById('mr'+ri);
+  if(correct){
+    lEl.className='mx-item matched-ok'; rEl.className='mx-item matched-ok';
+    mxState.matched['l'+li]=true; mxState.matched['r'+ri]=true;
+    mxState.score++;
+    document.getElementById('mxSco').textContent='Matched: '+mxState.score+' / '+mxState.pairs.length;
+    if(mxState.score===mxState.pairs.length){
+      setTimeout(()=>toast('🎉 All matched! Perfect!'),200);
+    }
+  } else {
+    lEl.classList.add('matched-bad'); rEl.classList.add('matched-bad');
+    setTimeout(()=>{
+      lEl.classList.remove('sel','matched-bad');
+      rEl.classList.remove('sel','matched-bad');
+    },700);
+  }
+  mxState.selLeft=null; mxState.selRight=null;
+}
+
+function renderSequenceGame(set, body){
+  // Shuffle items
+  const shuffled=[...set.items].sort(()=>Math.random()-.5);
+  mxState.seqOrder=[...shuffled];
+  let html=`<div class="mx-score-row"><span class="mx-score">Arrange in correct order (drag or tap)</span><button class="mx-reset" onclick="loadMx(mxState.setIdx,document.querySelectorAll('.mx-tab')[mxState.setIdx])">Reset ↺</button></div>`;
+  html+=`<div class="mx-col-hd">Tap items to move them up ↑</div>`;
+  html+=`<div id="seqList">`+shuffled.map((item,i)=>`<div class="seq-item" id="si${i}" onclick="seqTap(${i})"><div class="seq-num">${i+1}</div><span>${item}</span></div>`).join('')+`</div>`;
+  if(set.hint) html+=`<div style="font-size:11px;color:var(--text3);margin:8px 0 6px;text-align:center;">${set.hint}</div>`;
+  html+=`<button class="seq-check-btn" onclick="checkSeq()">Check Order ✓</button>`;
+  html+=`<div id="seqResult" style="margin-top:10px;display:none"></div>`;
+  body.innerHTML=html;
+}
+let seqSel=null;
+function seqTap(i){
+  if(seqSel===null){
+    seqSel=i;
+    document.getElementById('si'+i).classList.add('placed');
+  } else {
+    // Swap
+    const el1=document.getElementById('si'+seqSel);
+    const el2=document.getElementById('si'+i);
+    const t1=el1.querySelector('span').textContent;
+    const t2=el2.querySelector('span').textContent;
+    el1.querySelector('span').textContent=t2;
+    el2.querySelector('span').textContent=t1;
+    const tmp=mxState.seqOrder[seqSel];
+    mxState.seqOrder[seqSel]=mxState.seqOrder[i];
+    mxState.seqOrder[i]=tmp;
+    el1.classList.remove('placed');
+    seqSel=null;
+  }
+}
+function checkSeq(){
+  const set=MX_SETS[mxState.setIdx];
+  const correct=set.items;
+  let score=0;
+  mxState.seqOrder.forEach((item,i)=>{
+    const el=document.getElementById('si'+i);
+    el.classList.remove('placed','correct-pos','wrong-pos');
+    if(item===correct[i]){el.classList.add('correct-pos');score++;}
+    else{el.classList.add('wrong-pos');}
+  });
+  const res=document.getElementById('seqResult');
+  const pct=Math.round(score/correct.length*100);
+  res.style.display='block';
+  res.className='mx-result '+(score===correct.length?'ok':'bad');
+  res.innerHTML=(score===correct.length?'🎉 Perfect order!':'Score: '+score+'/'+correct.length+' correct positions')+
+    '<br><small style="font-weight:400;opacity:.85">Correct: '+correct.join(' → ')+'</small>';
+  seqSel=null;
+}
+
+// ══════════════════════════════════════════
+// TOAST & PWA
+// ══════════════════════════════════════════
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2400);
+}
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); deferredInstall=e;
+  setTimeout(()=>{document.getElementById('ibanner').style.display='flex';},2000);
+});
+document.getElementById('installBtn').onclick=async()=>{
+  if(!deferredInstall) return;
+  deferredInstall.prompt();
+  const{outcome}=await deferredInstall.userChoice;
+  if(outcome==='accepted') toast('App installed ✓');
+  document.getElementById('ibanner').style.display='none';
+  deferredInstall=null;
+};
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+startQuiz();
+loadCard();
+loadMx(0, document.querySelectorAll('.mx-tab')[0]);
+</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}</script>
+</body>
+</html>
